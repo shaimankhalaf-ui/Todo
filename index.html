@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>قائمة مهامي</title>
+<style>
+  body { background:#f0f0f0; font-family:Arial; text-align:center; }
+  h1 { color:#333; }
+  .box { background:white; width:90%; max-width:500px; margin:20px auto; padding:20px; border-radius:10px; box-shadow:0 0 8px #aaa; }
+  input { width:65%; padding:10px; font-size:16px; border:1px solid #ccc; border-radius:6px; }
+  .add-btn { background:orange; color:white; border:none; padding:10px 20px; font-size:16px; border-radius:6px; cursor:pointer; }
+  .filters button { padding:6px 14px; margin:3px; border:1px solid #ccc; background:#eee; border-radius:6px; cursor:pointer; }
+  .filters button.active { background:#333; color:white; }
+  .clear-btn { background:#ffe0e0; color:red; border:1px solid #ffaaaa; padding:6px 12px; border-radius:6px; cursor:pointer; }
+  ul { list-style:none; padding:0; text-align:right; }
+  li { background:#fafafa; border:1px solid #eee; padding:10px; margin:8px 0; border-radius:6px; display:flex; justify-content:space-between; align-items:center; }
+  li.done span.task-text { text-decoration:line-through; color:#999; }
+  .del { background:red; color:white; border:none; padding:5px 10px; border-radius:5px; cursor:pointer; }
+</style>
+</head>
+<body>
+
+<h1>قائمة مهامي 📝</h1>
+<p>عمل الطالبة: شيماء خلف</p>
+
+<div class="box">
+  <input type="text" id="taskInput" placeholder="ما المهمة التي تريد إنجازها؟">
+  <button class="add-btn" onclick="addTask()">إضافة</button>
+
+  <div class="filters">
+    <button id="btn-all" class="active" onclick="setFilter('all')">الكل</button>
+    <button id="btn-active" onclick="setFilter('active')">النشطة</button>
+    <button id="btn-done" onclick="setFilter('done')">المكتملة</button>
+    <button class="clear-btn" onclick="deleteDone()">حذف المكتملة</button>
+  </div>
+
+  <ul id="taskList"></ul>
+  <p id="empty">لا توجد مهام بعد. أضف مهمة من الأعلى!</p>
+  <p id="count">المهام المتبقية: 0</p>
+</div>
+
+<script>
+  var tasks = [];
+  var filter = "all";
+
+  function addTask() {
+    var input = document.getElementById("taskInput");
+    var text = input.value.trim();
+    if (text === "") { alert("اكتبي مهمة أولاً"); return; }
+    tasks.push({ text: text, done: false });
+    input.value = "";
+    showTasks();
+  }
+
+  function showTasks() {
+    var list = document.getElementById("taskList");
+    list.innerHTML = "";
+    var remaining = 0;
+    for (var i = 0; i < tasks.length; i++) {
+      if (!tasks[i].done) remaining++;
+    }
+    document.getElementById("count").innerHTML = "المهام المتبقية: " + remaining;
+
+    var shown = 0;
+    for (var i = 0; i < tasks.length; i++) {
+      if (filter === "active" && tasks[i].done) continue;
+      if (filter === "done" && !tasks[i].done) continue;
+      shown++;
+      var li = document.createElement("li");
+      if (tasks[i].done) li.className = "done";
+      li.innerHTML = '<span><input type="checkbox" ' + (tasks[i].done ? 'checked' : '') + ' onclick="toggleTask(' + i + ')"> <span class="task-text">' + tasks[i].text + '</span></span> <button class="del" onclick="deleteTask(' + i + ')">حذف</button>';
+      list.appendChild(li);
+    }
+    document.getElementById("empty").style.display = (shown === 0 ? "block" : "none");
+  }
+
+  function toggleTask(index) { tasks[index].done = !tasks[index].done; showTasks(); }
+  function deleteTask(index) { tasks.splice(index, 1); showTasks(); }
+  function deleteDone() {
+    var newTasks = [];
+    for (var i = 0; i < tasks.length; i++) { if (!tasks[i].done) newTasks.push(tasks[i]); }
+    tasks = newTasks; showTasks();
+  }
+  function setFilter(f) {
+    filter = f;
+    document.getElementById("btn-all").className = "";
+    document.getElementById("btn-active").className = "";
+    document.getElementById("btn-done").className = "";
+    document.getElementById("btn-" + f).className = "active";
+    showTasks();
+  }
+
+  document.getElementById("taskInput").addEventListener("keyup", function(e) {
+    if (e.key === "Enter") addTask();
+  });
+
+  showTasks();
+</script>
+
+</body>
+</html>
